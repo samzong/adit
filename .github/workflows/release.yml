@@ -53,6 +53,9 @@ jobs:
           node-version: 22
           cache: pnpm
 
+      - name: Install git-cliff
+        run: brew install git-cliff
+
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
@@ -109,9 +112,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           TAG: ${{ github.ref_name }}
-        run: |
-          args=(--verify-tag --title "Adit $TAG" --notes-file release-notes.md)
-          if [[ "$TAG" == *-* ]]; then
-            args+=(--prerelease --latest=false)
-          fi
-          gh release create "$TAG" release-artifacts/*.dmg "${args[@]}"
+        run: node scripts/publish-release.mjs
